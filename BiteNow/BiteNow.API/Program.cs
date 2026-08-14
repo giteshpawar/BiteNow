@@ -1,0 +1,42 @@
+using BiteNow.API.Data;
+using BiteNow.API.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// 1. Add Controllers & Fix the JSON infinite loop
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
+});
+
+// 2. Register the Database (This is what went missing!)
+builder.Services.AddDbContext<BiteNowDbContext>(options =>
+    options.UseInMemoryDatabase("BiteNowPrototypeDb"));
+
+// 3. Configure CORS for React
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowReactApp", policy =>
+        policy.WithOrigins("http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod());
+});
+
+// --- NO MORE BUILDER.SERVICES BELOW THIS LINE ---
+var app = builder.Build();
+
+// 4. Middleware Pipeline (Order matters here too)
+app.UseCors("AllowReactApp");
+app.MapControllers();
+
+// 5. Seed the Database
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<BiteNowDbContext>();
+    DbSeeder.Seed(db);
+}
+
+// 6. Start the App
+app.Run();
