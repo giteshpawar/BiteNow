@@ -7,6 +7,29 @@ export function CartProvider({ children }) {
   const [cart, setCart] = useState({ restaurantId: null, restaurantName: '', items: [] });
 
   const addToCart = (restaurant, item) => {
+    // --- 1. STRICT SECURITY CHECK START ---
+    const userString = localStorage.getItem('bitenow_user');
+    
+    if (!userString) {
+      alert('Please Sign In as a Customer to add items to your cart.');
+      window.location.href = '/auth'; // Redirect to login page
+      return; // Stop the function completely
+    }
+
+    try {
+      const user = JSON.parse(userString);
+      if (!user.role || user.role.toLowerCase() !== 'customer') {
+        alert(`Access Denied: You are logged in as a ${user.role || 'Guest'}. Only Customer accounts can order food.`);
+        return; // Stop the function completely
+      }
+    } catch (e) {
+      alert('Session error. Please log in again.');
+      return;
+    }
+    // --- SECURITY CHECK END ---
+
+
+    // If the user is a valid customer, proceed with adding to cart
     setCart((prev) => {
       // If adding from a different restaurant, reset cart
       const isDifferentRestaurant = prev.restaurantId && prev.restaurantId !== restaurant.id;

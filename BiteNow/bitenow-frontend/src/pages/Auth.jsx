@@ -8,22 +8,37 @@ export default function Auth() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
 
-    try {
+try {
       if (isLogin) {
         const data = await loginUser({ email: formData.email, password: formData.password });
-        // Save the token and user data to local storage
-        localStorage.setItem('bitenow_token', data.token);
-        localStorage.setItem('bitenow_user', JSON.stringify({ name: data.name, role: data.role }));
-        navigate('/'); // Redirect to home on success
+        
+        console.log("Login API Response data:", data); // Check F12 Console to see if 'id' is here!
+
+        // Force save id, name, and role cleanly
+        const userSession = {
+          id: data.id || data.Id, // Handles both casing variants from C#
+          name: data.name || data.Name,
+          role: data.role || data.Role
+        };
+
+        localStorage.setItem('bitenow_token', data.token || data.Token);
+        localStorage.setItem('bitenow_user', JSON.stringify(userSession));
+        
+        if (userSession.role === 'Admin') {
+          navigate('/admin-dashboard');
+        } else if (userSession.role === 'Restaurant') {
+          navigate('/dashboard');
+        } else {
+          navigate('/'); 
+        }
       } else {
         await registerUser(formData);
-        setIsLogin(true); // Switch to login view after successful registration
+        setIsLogin(true); 
         alert('Registration successful! Please log in.');
       }
     } catch (err) {

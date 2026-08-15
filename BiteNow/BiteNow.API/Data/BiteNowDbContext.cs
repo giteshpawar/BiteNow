@@ -12,4 +12,6 @@ public class BiteNowDbContext : DbContext
     public DbSet<Restaurant> Restaurants { get; set; }
     public DbSet<MenuItem> MenuItems { get; set; }
     public DbSet<Order> Orders { get; set; }
+    public DbSet<OrderItem> OrderItems { get; set; }
+    public DbSet<Feedback> Feedbacks { get; set; }
 }

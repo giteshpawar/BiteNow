@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BiteNow.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ef002722be1d88ab11cf7dff5c5eda497704c726")]
 [assembly: System.Reflection.AssemblyProductAttribute("BiteNow.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BiteNow.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

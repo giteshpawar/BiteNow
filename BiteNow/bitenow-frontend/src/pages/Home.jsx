@@ -1,8 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { fetchRestaurants } from '../services/api';
 import RestaurantCard from '../components/RestaurantCard';
+import { useNavigate } from 'react-router-dom';
 
-export default function Home({ onSelectRestaurant }) {
+export default function Home() {
+  const navigate = useNavigate(); // <-- 1. Initialize navigate here!
+  
   const [restaurants, setRestaurants] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,13 +41,24 @@ export default function Home({ onSelectRestaurant }) {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-            {restaurants.map(restaurant => (
-              <RestaurantCard 
-                key={restaurant.id} 
-                restaurant={restaurant} 
-                onSelect={() => onSelectRestaurant(restaurant)}
-              />
-            ))}
+            {restaurants.map(restaurant => {
+              const isClosed = restaurant.isOpen === false;
+
+              return (
+                <RestaurantCard 
+                  key={restaurant.id} 
+                  restaurant={restaurant} 
+                  onSelect={() => {
+                    if (isClosed) {
+                      alert("This restaurant is currently closed and not accepting orders.");
+                      return;
+                    }
+                    // <-- 2. Navigate to the new Menu Page URL!
+                    navigate(`/restaurant/${restaurant.id}`); 
+                  }}
+                />
+              );
+            })}
           </div>
         )}
       </div>

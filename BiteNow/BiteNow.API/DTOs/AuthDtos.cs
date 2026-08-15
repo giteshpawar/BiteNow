@@ -12,3 +12,11 @@ public class LoginDto
     public string Email { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
 }
+
+public class RestaurantRegisterDto
+{
+    public string OwnerName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string RestaurantName { get; set; } = string.Empty;
+}

@@ -11,10 +11,9 @@ builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
 });
 
-// 2. Register the Database (This is what went missing!)
+// Replace the old UseInMemoryDatabase line with this:
 builder.Services.AddDbContext<BiteNowDbContext>(options =>
-    options.UseInMemoryDatabase("BiteNowPrototypeDb"));
-
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 // 3. Configure CORS for React
 builder.Services.AddCors(options =>
 {
