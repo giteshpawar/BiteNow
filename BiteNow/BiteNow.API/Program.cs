@@ -6,43 +6,47 @@ using Microsoft.Extensions.DependencyInjection;
 var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     Args = args,
-    EnvironmentName = Environments.Production // Disables file-watching handles in production containers
+    EnvironmentName = Environments.Production
 });
 
-// 1. Add Controllers & Fix the JSON infinite loop
+// 1. Add Controllers & Fix JSON loops
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles;
 });
 
-// 2. Register PostgreSQL Database Context for Neon
+// 2. Database Context for Neon PostgreSQL
 builder.Services.AddDbContext<BiteNowDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// 3. Configure CORS (Allows local development & production frontend)
+// 3. CORS Policy
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowReactApp", policy =>
-        policy.SetIsOriginAllowed(_ => true) // Allows requests from any frontend URL (Render, Vercel, Localhost)
+        policy.SetIsOriginAllowed(_ => true)
               .AllowAnyHeader()
               .AllowAnyMethod());
 });
 
-// --- NO MORE BUILDER.SERVICES BELOW THIS LINE ---
+// 4. Bind SMTP & Payment Gateway Settings from Render Environment Variables
+// Ensure you have classes or configuration bindings for these in your project
+builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
+builder.Services.Configure<PaymentSettings>(builder.Configuration.GetSection("Razorpay"));
+
 var app = builder.Build();
 
-// 4. Middleware Pipeline (Order matters)
+// 5. Middleware
 app.UseCors("AllowReactApp");
 app.MapControllers();
 
-// 5. Seed the Database Automatically on Startup
+// 6. Database Migration & Seeding
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BiteNowDbContext>();
-    db.Database.Migrate(); // Ensures pending migrations are automatically applied on cloud boot
+    db.Database.Migrate();
     DbSeeder.Seed(db);
 }
 
-// 6. Start the App (Binds to Render's dynamic PORT automatically)
+// 7. Start App on Render PORT
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Run($"http://0.0.0.0:{port}");
