@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost:5009/api';
+const BASE_URL = 'https://bitenow-ltdb.onrender.com/api';
 
 export const fetchRestaurants = async () => {
   const response = await fetch(`${BASE_URL}/restaurants`);
