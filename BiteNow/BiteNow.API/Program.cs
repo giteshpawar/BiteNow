@@ -12,8 +12,9 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 
 // Replace the old UseInMemoryDatabase line with this:
+// Find where your DbContext is registered (usually looks like builder.Services.AddDbContext<BiteNowDbContext>...)
 builder.Services.AddDbContext<BiteNowDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 // 3. Configure CORS for React
 builder.Services.AddCors(options =>
 {

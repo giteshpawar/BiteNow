@@ -16,5 +16,8 @@ public class User
     public string? Gender { get; set; }
     
     // WALLET BALANCE
-    public decimal WalletBalance { get; set; } = 500.00m; // Giving new users ₹500 as a welcome bonus!
+    public decimal WalletBalance { get; set; } = 0; // Giving new users ₹500 as a welcome bonus!
+    // ... existing properties
+    public string? TwoFactorSecret { get; set; }
+    public bool IsTwoFactorEnabled { get; set; }
 }

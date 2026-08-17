@@ -2,6 +2,7 @@ using BiteNow.API.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.Tasks;
+using OtpNet;
 
 namespace BiteNow.API.Controllers;
 

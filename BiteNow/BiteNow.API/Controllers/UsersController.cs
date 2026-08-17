@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Linq;
 using System.Threading.Tasks;
+using OtpNet;
 
 namespace BiteNow.API.Controllers;
 
@@ -87,5 +88,59 @@ public class UsersController : ControllerBase
         await _context.SaveChangesAsync();
         
         return Ok(user);
+    }
+
+    
+    [HttpGet("{id}/2fa/setup")]
+    public async Task<IActionResult> Setup2FA(int id)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if(user == null) return NotFound("User not found.");
+
+        // Generate a secure 20-byte secret
+        var secretKey = KeyGeneration.GenerateRandomKey(20);
+        var base32Secret = Base32Encoding.ToString(secretKey);
+
+        // Save it to the user temporarily
+        user.TwoFactorSecret = base32Secret;
+        await _context.SaveChangesAsync();
+
+        // Create the URI that Authenticator apps use to build the QR Code
+        var qrCodeUri = $"otpauth://totp/BiteNow:{user.Email}?secret={base32Secret}&issuer=BiteNow";
+
+        return Ok(new { secret = base32Secret, qrCodeUri = qrCodeUri });
+    }
+
+    [HttpPost("{id}/2fa/enable")]
+    public async Task<IActionResult> Enable2FA(int id, [FromBody] string code)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if(user == null) return NotFound();
+
+        var secretBytes = Base32Encoding.ToBytes(user.TwoFactorSecret);
+        var totp = new Totp(secretBytes);
+
+        // Check if the code matches the secret
+        if(totp.VerifyTotp(code, out long timeWindow))
+        {
+            user.IsTwoFactorEnabled = true;
+            await _context.SaveChangesAsync();
+            return Ok(new { success = true });
+        }
+        
+        return BadRequest("Invalid Code. Setup failed.");
+    }
+    
+    [HttpPost("{id}/2fa/disable")]
+    public async Task<IActionResult> Disable2FA(int id)
+    {
+        var user = await _context.Users.FindAsync(id);
+        if(user == null) return NotFound();
+
+        user.IsTwoFactorEnabled = false;
+        user.TwoFactorSecret = null;
+        await _context.SaveChangesAsync();
+        
+        return Ok(new { success = true });
     }
 }

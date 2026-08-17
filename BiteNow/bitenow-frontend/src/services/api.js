@@ -15,10 +15,7 @@ export const registerUser = async (userData) => {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(userData),
   });
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(errorText || 'Registration failed');
-  }
+  if (!response.ok) throw new Error(await response.text());
   return response.json();
 };
 
@@ -26,9 +23,9 @@ export const loginUser = async (credentials) => {
   const response = await fetch(`${BASE_URL}/auth/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify(credentials), // includes { email, password, twoFactorCode }
   });
-  if (!response.ok) throw new Error('Invalid email or password');
+  if (!response.ok) throw new Error(await response.text());
   return response.json();
 };
 
@@ -134,16 +131,13 @@ export const fetchDeliveryBoyOrders = async (deliveryBoyId) => {
   return response.json();
 };
 
-export const assignDeliveryOrder = async (orderId, assignmentData) => {
+export const assignDeliveryOrder = async (orderId, payload) => {
   const response = await fetch(`${BASE_URL}/orders/${orderId}/assign-delivery`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(assignmentData),
+    body: JSON.stringify(payload),
   });
-  if (!response.ok) {
-    const errText = await response.text();
-    throw new Error(errText || 'Failed to claim delivery');
-  }
+  if (!response.ok) throw new Error('Failed to assign delivery partner');
   return response.json();
 };
 
@@ -253,5 +247,60 @@ export const addWalletFunds = async (userId, amount) => {
     body: JSON.stringify(amount),
   });
   if (!response.ok) throw new Error('Failed to add funds');
+  return response.json();
+};
+
+export const createRazorpayOrder = async (amount) => {
+  const response = await fetch(`${BASE_URL}/orders/create-razorpay-order`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(amount),
+  });
+  if (!response.ok) throw new Error('Failed to initialize Razorpay');
+  return response.json();
+};
+
+// Add twoFactorCode to your existing login payload
+
+
+export const setup2FA = async (userId) => {
+  const response = await fetch(`${BASE_URL}/users/${userId}/2fa/setup`);
+  if (!response.ok) throw new Error('Failed to generate 2FA secret');
+  return response.json();
+};
+
+export const enable2FA = async (userId, code) => {
+  const response = await fetch(`${BASE_URL}/users/${userId}/2fa/enable`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(code),
+  });
+  if (!response.ok) throw new Error(await response.text());
+  return response.json();
+};
+
+export const disable2FA = async (userId) => {
+  const response = await fetch(`${BASE_URL}/users/${userId}/2fa/disable`, { method: 'POST' });
+  if (!response.ok) throw new Error('Failed to disable 2FA');
+  return response.json();
+};
+
+export const sendContactMessage = async (contactData) => {
+  const response = await fetch(`${BASE_URL}/mail/send-contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(contactData),
+  });
+  if (!response.ok) throw new Error('Failed to send message');
+  return response.json();
+};
+
+export const resetPasswordWith2FA = async (resetData) => {
+  const response = await fetch(`${BASE_URL}/auth/forgot-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(resetData),
+  });
+  if (!response.ok) throw new Error(await response.text());
   return response.json();
 };

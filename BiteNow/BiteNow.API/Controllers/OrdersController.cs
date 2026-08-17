@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Razorpay.Api;
 
 namespace BiteNow.API.Controllers;
 
@@ -134,6 +135,35 @@ public class OrdersController : ControllerBase
 
         await _context.SaveChangesAsync();
         return Ok(order);
+    }
+    [HttpPost("create-razorpay-order")]
+    public IActionResult CreateRazorpayOrder([FromBody] decimal amount)
+    {
+        // TODO: Move these to appsettings.json in a real production app!
+        string key = "Razorpay__KeyId";
+        string secret = "Razorpay__KeySecret";
+
+        try
+        {
+            RazorpayClient client = new RazorpayClient(key, secret);
+            
+            // Razorpay expects the amount in the smallest currency unit (Paise). So ₹100 = 10000 paise.
+            Dictionary<string, object> options = new Dictionary<string, object>();
+            options.Add("amount", (int)(amount * 100));
+            options.Add("currency", "INR");
+            options.Add("receipt", "receipt_" + Guid.NewGuid().ToString().Substring(0, 8));
+
+
+            // Create the order on Razorpay's servers
+            Razorpay.Api.Order order = client.Order.Create(options);
+            
+            // Return the Razorpay Order ID to the React frontend
+            return Ok(new { orderId = order["id"].ToString() });
+        }
+        catch (Exception ex)
+        {
+            return BadRequest(ex.Message);
+        }
     }
 }
 

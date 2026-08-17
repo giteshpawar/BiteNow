@@ -158,3 +158,11 @@ C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\runtimes\osx-x64\native\libe_sq
 C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\runtimes\win-arm64\native\e_sqlite3.dll
 C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\runtimes\win-x64\native\e_sqlite3.dll
 C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\runtimes\win-x86\native\e_sqlite3.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\BouncyCastle.Crypto.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\Razorpay.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\Otp.NET.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\BouncyCastle.Cryptography.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\MailKit.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\MimeKit.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\Npgsql.dll
+C:\Asp.net\BiteNow\BiteNow.API\bin\Debug\net10.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll

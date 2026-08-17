@@ -20,7 +20,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-sm leading-relaxed text-gray-500">
-              The fastest, most reliable food delivery network in Amravati. Empowering local restaurants and satisfying cravings instantly.
+              The fastest, most reliable food delivery network in India. Empowering local restaurants and satisfying cravings instantly.
             </p>
           </div>
 
