@@ -15,5 +15,5 @@ RUN apt-get update && apt-get install -y libgssapi-krb5 && rm -rf /var/lib/apt/l
 
 COPY --from=build /app/publish .
 EXPOSE 8080
-ENVPORT=8080
+ENV PORT=8080
 ENTRYPOINT ["dotnet", "BiteNow.API.dll"]
