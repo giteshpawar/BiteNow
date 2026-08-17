@@ -10,8 +10,10 @@ RUN dotnet publish "BiteNow.API.csproj" -c Release -o /app/publish
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 
-# Install Kerberos libraries required for PostgreSQL/Npgsql connections in the runtime image
-RUN apt-get update && apt-get install -y libkrb5-3 && rm -rf /var/lib/apt/lists/*
+# Install Kerberos libraries and create a compatibility symlink for libgssapi_krb5.so.2
+RUN apt-get update && apt-get install -y libkrb5-3 && \
+    ln -s /usr/lib/x86_64-linux-gnu/libgssapi_krb5.so.2 /usr/lib/libgssapi_krb5.so.2 || true && \
+    rm -rf /var/lib/apt/lists/*
 
 COPY --from=build /app/publish .
 EXPOSE 8080
