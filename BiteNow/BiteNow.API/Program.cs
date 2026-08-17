@@ -28,18 +28,13 @@ builder.Services.AddCors(options =>
               .AllowAnyMethod());
 });
 
-// 4. Bind SMTP & Payment Gateway Settings from Render Environment Variables
-// Ensure you have classes or configuration bindings for these in your project
-builder.Services.Configure<SmtpSettings>(builder.Configuration.GetSection("Smtp"));
-builder.Services.Configure<PaymentSettings>(builder.Configuration.GetSection("Razorpay"));
-
 var app = builder.Build();
 
-// 5. Middleware
+// 4. Middleware
 app.UseCors("AllowReactApp");
 app.MapControllers();
 
-// 6. Database Migration & Seeding
+// 5. Database Migration & Seeding
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<BiteNowDbContext>();
@@ -47,6 +42,6 @@ using (var scope = app.Services.CreateScope())
     DbSeeder.Seed(db);
 }
 
-// 7. Start App on Render PORT
+// 6. Start App on Render PORT
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Run($"http://0.0.0.0:{port}");
