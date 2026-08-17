@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using MailKit.Net.Smtp;
 using MimeKit;
 
@@ -8,14 +9,30 @@ namespace BiteNow.API.Controllers;
 [Route("api/[controller]")]
 public class MailController : ControllerBase
 {
+    private readonly IConfiguration _configuration;
+
+    public MailController(IConfiguration configuration)
+    {
+        _configuration = configuration;
+    }
+
     [HttpPost("send-contact")]
     public IActionResult SendContactEmail([FromBody] ContactDto dto)
     {
+        // Fetch real credentials from Render environment variables / configuration
+        string smtpEmail = _configuration["Smtp:Email"] ?? _configuration["Smtp__Email"];
+        string smtpPassword = _configuration["Smtp:Password"] ?? _configuration["Smtp__Password"];
+
+        if (string.IsNullOrEmpty(smtpEmail) || string.IsNullOrEmpty(smtpPassword))
+        {
+            return BadRequest(new { success = false, message = "Could not send email: Missing SMTP credentials in environment." });
+        }
+
         try
         {
             var message = new MimeMessage();
-            message.From.Add(new MailboxAddress("BiteNow Contact", "giteshpawar2611@gmail.com"));
-            message.To.Add(new MailboxAddress("Gitesh Pawar", "giteshpawar2611@gmail.com"));
+            message.From.Add(new MailboxAddress("BiteNow Contact", smtpEmail));
+            message.To.Add(new MailboxAddress("Gitesh Pawar", smtpEmail));
             message.Subject = $"New Contact Message from {dto.Name}";
 
             message.Body = new TextPart("plain")
@@ -27,17 +44,17 @@ public class MailController : ControllerBase
             {
                 // Connect to Gmail SMTP server securely
                 client.Connect("smtp.gmail.com", 587, false);
-                // Using your 16-character App Password
-                client.Authenticate("Smtp__Email", "Smtp__Password");
+                // Authenticate using the real values fetched from configuration
+                client.Authenticate(smtpEmail, smtpPassword);
                 client.Send(message);
                 client.Disconnect(true);
             }
 
-            return Ok(new { message = "Email sent successfully!" });
+            return Ok(new { success = true, message = "Email sent successfully!" });
         }
         catch (Exception ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new { success = false, message = "Could not send email: " + ex.Message });
         }
     }
 }
