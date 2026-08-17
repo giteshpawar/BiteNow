@@ -1,13 +1,13 @@
-# Build Stage
-FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+# Build Stage (.NET 10 SDK)
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["BiteNow.API.csproj", "./"]
 RUN dotnet restore "BiteNow.API.csproj"
 COPY . .
 RUN dotnet publish "BiteNow.API.csproj" -c Release -o /app/publish
 
-# Runtime Stage
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS runtime
+# Runtime Stage (.NET 10 Runtime)
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
 COPY --from=build /app/publish .
 EXPOSE 8080
