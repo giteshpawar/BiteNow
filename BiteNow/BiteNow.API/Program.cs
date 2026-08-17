@@ -3,8 +3,11 @@ using BiteNow.API.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-var builder = WebApplication.CreateBuilder(args);
-
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    EnvironmentName = Environments.Production // This completely disables file-watching handles in production
+});
 // 1. Add Controllers & Fix the JSON infinite loop
 builder.Services.AddControllers().AddJsonOptions(options =>
 {
