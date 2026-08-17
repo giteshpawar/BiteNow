@@ -21,11 +21,31 @@ export default function RestaurantAuth() {
 
     try {
       const data = await registerRestaurant(formData);
-      if (data.requiresTwoFactorSetup) {
+      
+      // 1. If 2FA is required, show the QR Code screen
+      if (data && data.requiresTwoFactorSetup) {
         setPendingRegistration(data);
+      } 
+      // 2. If NO 2FA is required, auto-login and jump straight to the dashboard!
+      else {
+        const loginData = await loginUser({ 
+          email: formData.email, 
+          password: formData.password 
+        });
+
+        const userSession = {
+          id: loginData.id || loginData.Id,
+          name: loginData.name || loginData.Name,
+          role: loginData.role || loginData.Role
+        };
+
+        localStorage.setItem('bitenow_token', loginData.token || loginData.Token);
+        localStorage.setItem('bitenow_user', JSON.stringify(userSession));
+        
+        navigate('/dashboard'); // Go directly to dashboard
       }
     } catch (err) {
-      setError(err.message);
+      setError(err.message || "Registration failed. Please try again.");
     } finally {
       setLoading(false);
     }
