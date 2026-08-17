@@ -14,10 +14,12 @@ namespace BiteNow.API.Controllers;
 public class OrdersController : ControllerBase
 {
     private readonly BiteNowDbContext _context;
+    private readonly IConfiguration _configuration;
 
-    public OrdersController(BiteNowDbContext context)
+    public OrdersController(BiteNowDbContext context, IConfiguration configuration)
     {
         _context = context;
+        _configuration = configuration;
     }
 
     [HttpPost]
@@ -121,6 +123,7 @@ public class OrdersController : ControllerBase
         await _context.SaveChangesAsync();
         return Ok(order);
     }
+
     // Submit Rating and Feedback for an Order
     [HttpPut("{id}/rate")]
     public async Task<IActionResult> RateOrder(int id, [FromBody] OrderRatingDto dto)
@@ -136,12 +139,18 @@ public class OrdersController : ControllerBase
         await _context.SaveChangesAsync();
         return Ok(order);
     }
+
     [HttpPost("create-razorpay-order")]
     public IActionResult CreateRazorpayOrder([FromBody] decimal amount)
     {
-        // TODO: Move these to appsettings.json in a real production app!
-        string key = "Razorpay__KeyId";
-        string secret = "Razorpay__KeySecret";
+        // Read the real keys from Render environment variables / configuration
+        string key = _configuration["Razorpay:KeyId"] ?? _configuration["Razorpay__KeyId"];
+        string secret = _configuration["Razorpay:KeySecret"] ?? _configuration["Razorpay__KeySecret"];
+
+        if (string.IsNullOrEmpty(key) || string.IsNullOrEmpty(secret))
+        {
+            return BadRequest(new { success = false, message = "Could not open gateway: Missing Razorpay API keys in environment." });
+        }
 
         try
         {
@@ -153,7 +162,6 @@ public class OrdersController : ControllerBase
             options.Add("currency", "INR");
             options.Add("receipt", "receipt_" + Guid.NewGuid().ToString().Substring(0, 8));
 
-
             // Create the order on Razorpay's servers
             Razorpay.Api.Order order = client.Order.Create(options);
             
@@ -162,17 +170,17 @@ public class OrdersController : ControllerBase
         }
         catch (Exception ex)
         {
-            return BadRequest(ex.Message);
+            return BadRequest(new { success = false, message = "Could not open gateway: " + ex.Message });
         }
     }
 }
 
-// Add this at the very bottom of your OrdersController.cs file
 public class DeliveryAssignDto
 {
     public int DeliveryBoyId { get; set; }
     public string DeliveryBoyName { get; set; } = string.Empty;
 }
+
 public class OrderRatingDto
 {
     public int RestaurantRating { get; set; }
