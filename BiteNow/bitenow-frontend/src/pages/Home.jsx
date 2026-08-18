@@ -23,7 +23,7 @@ export default function Home() {
           Craving something <span className="text-orange-500">delicious?</span>
         </h1>
         <p className="text-lg md:text-xl text-gray-500 font-medium max-w-2xl mx-auto">
-          Discover the best food in Amravati, crafted by top chefs and delivered fresh to your door.
+          Discover the best food in India, crafted by top chefs and delivered fresh to your door.
         </p>
       </div>
 
